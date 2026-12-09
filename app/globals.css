@@ -2175,3 +2175,121 @@ html.theme-iris-transition *::after {
   text-transform: none;
   color: var(--foreground);
 }
+
+/* Expandable project cards — full projects page only */
+
+.project-page-card-content {
+  min-width: 0;
+  padding: var(--content-spacing);
+}
+
+.project-page-card-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.project-page-card-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: var(--radius);
+}
+
+.project-page-card-cover {
+  min-width: 0;
+  cursor: pointer;
+}
+
+/* Allow poster-only covers to open the card too. */
+.project-page-card-cover .project-cover:disabled {
+  pointer-events: none;
+}
+
+/* The title is the keyboard-accessible expansion control. */
+.project-page-card-cover .project-cover {
+  cursor: pointer;
+}
+
+.project-page-card [hidden] {
+  display: none;
+}
+
+/* Same circular toggle treatment as Education */
+
+.project-page-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
+.project-page-card[data-expanded="true"] .project-page-card-icon svg {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-page-card-icon svg {
+    transition: transform var(--duration-normal) var(--ease-standard);
+  }
+}
+
+/* Publications — square posters, two per row */
+
+.projects-publication-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  width: 100%;
+  min-width: 0;
+}
+
+.publication-project-card {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.publication-poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--muted);
+}
+
+.publication-poster-image {
+  object-fit: contain;
+}
+
+.publication-poster-placeholder {
+  display: grid;
+  height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.publication-date {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+}

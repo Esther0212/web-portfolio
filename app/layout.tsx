@@ -40,6 +40,20 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
   },
+  icons: {
+  icon: [
+    {
+      url: "/logos/light-logo.png",
+      type: "image/png",
+      media: "(prefers-color-scheme: dark)",
+    },
+    {
+      url: "/logos/dark-logo.png",
+      type: "image/png",
+      media: "(prefers-color-scheme: light)",
+    },
+  ],
+},
 };
 
 const themeScript = `

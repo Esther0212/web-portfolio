@@ -13,6 +13,7 @@ import Chip from "@/components/ui/chip";
 import { getButtonStyles } from "@/components/ui/button";
 import { projects, projectCategories, type Project } from "@/data/projects";
 import ProjectCover from "@/components/ui/project-cover";
+import ProjectPageCard from "@/components/ui/project-page-card";
 
 function ProjectImage({ project }: { project: Project }) {
   return (
@@ -132,20 +133,12 @@ function ProjectDetailCards({
     <div className="project-detail-cards">
       {items.slice(0, 6).map((item) => {
         const detail =
-          typeof item === "string"
-            ? { title: item, description: "" }
-            : item;
+          typeof item === "string" ? { title: item, description: "" } : item;
 
         return (
-          <Card
-            key={detail.title}
-            title={detail.title}
-            headingAs="h5"
-          >
+          <Card key={detail.title} title={detail.title} headingAs="h5">
             {detail.description && (
-              <p className="text-description mt-3">
-                {detail.description}
-              </p>
+              <p className="text-description mt-3">{detail.description}</p>
             )}
           </Card>
         );
@@ -156,7 +149,7 @@ function ProjectDetailCards({
 
 function SoftwareCard({ project }: { project: Project }) {
   return (
-    <Card
+    <ProjectPageCard
       id={project.id}
       title={project.title}
       className="project-detail-card software-project-card scroll-mt-8"
@@ -171,17 +164,13 @@ function SoftwareCard({ project }: { project: Project }) {
       <div className="project-case-study">
         <section>
           <h4 className="text-eyebrow">Project overview</h4>
-          <p className="text-description mt-3">
-            {project.description}
-          </p>
+          <p className="text-description mt-3">{project.description}</p>
         </section>
 
         {project.problem && (
           <section>
             <h4 className="text-eyebrow">The problem</h4>
-            <p className="text-description mt-3">
-              {project.problem}
-            </p>
+            <p className="text-description mt-3">{project.problem}</p>
           </section>
         )}
 
@@ -229,7 +218,7 @@ function SoftwareCard({ project }: { project: Project }) {
       </div>
 
       <ProjectLinks project={project} />
-    </Card>
+    </ProjectPageCard>
   );
 }
 
@@ -244,58 +233,90 @@ function PublicationCard({ project }: { project: Project }) {
     : undefined;
 
   return (
-    <Card
-      id={project.id}
-      title={project.title}
-      className="project-detail-card scroll-mt-8"
-      image={
-        <ProjectCover
-          title={project.title}
-          video={project.video}
-          poster={project.poster}
-        />
-      }
-    >
-      <div className="text-caption mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        {project.author && <span>{project.author}</span>}
-
-        {project.date && <time dateTime={project.date}>{formattedDate}</time>}
+    <figure id={project.id} className="publication-project-card scroll-mt-8">
+      <div className="publication-poster">
+        {project.poster ? (
+          <Image
+            src={project.poster}
+            alt={`Church social media poster${
+              formattedDate ? ` created ${formattedDate}` : ""
+            }`}
+            fill
+            unoptimized
+            sizes="(max-width: 767px) 50vw, 600px"
+            className="publication-poster-image"
+          />
+        ) : (
+          <div className="publication-poster-placeholder">
+            <ImageIcon
+              size={32}
+              weight="duotone"
+              aria-hidden="true"
+              className="text-primary"
+            />
+            <span className="text-caption">Poster coming soon</span>
+          </div>
+        )}
       </div>
 
-      <p className="text-description mt-4">{project.description}</p>
-
-      {project.links?.post && (
-        <a
-          href={project.links.post}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${getButtonStyles("secondary")} mt-5 inline-flex items-center gap-2`}
-        >
-          <ArrowSquareOutIcon size={18} aria-hidden="true" />
-          View publication
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+      {project.date && (
+        <figcaption className="publication-date">
+          <time dateTime={project.date} className="text-caption">
+            <span className="sr-only">Created </span>
+            {formattedDate}
+          </time>
+        </figcaption>
       )}
-    </Card>
+    </figure>
   );
 }
 
 function ProductionCard({ project }: { project: Project }) {
+  const formattedDate = project.date
+    ? new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(`${project.date}T00:00:00Z`))
+    : undefined;
+
   return (
-    <Card
-      id={project.id}
-      title={project.title}
-      className="project-detail-card scroll-mt-8"
-      image={
-        <ProjectCover
-          title={project.title}
-          video={project.video}
-          poster={project.poster}
-        />
-      }
-    >
-      <p className="text-description mt-3">{project.description}</p>
-    </Card>
+    <figure id={project.id} className="publication-project-card scroll-mt-8">
+      <div className="publication-poster">
+        {project.poster ? (
+          <Image
+            src={project.poster}
+            alt={`Production design${
+              formattedDate ? ` created ${formattedDate}` : ""
+            }`}
+            fill
+            unoptimized
+            sizes="(max-width: 767px) 50vw, 600px"
+            className="publication-poster-image"
+          />
+        ) : (
+          <div className="publication-poster-placeholder">
+            <ImageIcon
+              size={32}
+              weight="duotone"
+              aria-hidden="true"
+              className="text-primary"
+            />
+            <span className="text-caption">Design coming soon</span>
+          </div>
+        )}
+      </div>
+
+      {project.date && (
+        <figcaption className="publication-date">
+          <time dateTime={project.date} className="text-caption">
+            <span className="sr-only">Created </span>
+            {formattedDate}
+          </time>
+        </figcaption>
+      )}
+    </figure>
   );
 }
 
@@ -389,7 +410,7 @@ export default function ProjectsScene({ full = false }: { full?: boolean }) {
               className={
                 category.id === "software"
                   ? "projects-software-grid"
-                  : "projects-material-grid"
+                  : "projects-publication-grid"
               }
             >
               {items.map((project) =>
