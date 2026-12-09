@@ -4,12 +4,14 @@ type CardProps = Omit<ComponentPropsWithoutRef<"article">, "title"> & {
   title: string;
   icon?: ReactNode;
   image?: ReactNode;
+  headingAs?: "h3" | "h4" | "h5";
 };
 
 export default function Card({
   title,
   icon,
   image,
+  headingAs: Heading = "h3",
   children,
   className = "",
   ...props
@@ -33,7 +35,9 @@ export default function Card({
           </div>
         )}
 
-        <h3 className="text-lg font-semibold tracking-normal">{title}</h3>
+        <Heading className="text-lg font-semibold tracking-normal">
+          {title}
+        </Heading>
 
         {children}
       </div>

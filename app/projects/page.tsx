@@ -1,6 +1,7 @@
-import Drawer from "@/components/drawer";
-import Link from "next/link";
 import { cookies } from "next/headers";
+
+import Drawer from "@/components/drawer";
+import ProjectsScene from "@/components/scenes/projects-scene";
 
 export const instant = false;
 
@@ -20,19 +21,20 @@ export default async function ProjectsPage() {
         </>
       }
     >
-      <section className="min-h-screen px-6 py-8 md:px-10">
-        <h1>Projects</h1>
-
-        <p className="mt-6">
-          Your full Projects content goes here.
-        </p>
-
-        <Link
-        href="/#projects"
-        className="font-display text-muted-foreground"
+      <section
+        aria-labelledby="projects-heading"
+        className="min-h-screen px-6 py-12 md:px-10 md:py-20"
       >
-        ← BACK TO HOME
-      </Link>
+        <div className="mb-10 md:mb-14">
+          <h1
+            id="projects-heading"
+            className="font-heading text-4xl font-bold tracking-tight sm:text-5xl"
+          >
+            Projects
+          </h1>
+        </div>
+
+        <ProjectsScene full />
       </section>
     </Drawer>
   );

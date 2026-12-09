@@ -1939,3 +1939,239 @@ html.theme-iris-transition *::after {
   object-fit: contain;
   border-radius: inherit;
 }
+
+/* =========================================================
+   PROJECTS
+   ========================================================= */
+
+/* Category sections */
+
+.projects-sections {
+  display: grid;
+  gap: var(--section-spacing);
+}
+
+.project-category-header {
+  margin-block-end: var(--content-spacing);
+}
+
+/* Stack every card from top to bottom */
+
+.projects-preview,
+.projects-software-grid,
+.projects-material-grid {
+  width: 100%;
+  min-width: 0;
+}
+
+.projects-preview-track,
+.projects-software-grid,
+.projects-material-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--content-spacing);
+}
+
+.projects-preview-track {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-preview-item {
+  min-width: 0;
+  margin: 0;
+}
+
+/* Shared card appearance */
+
+.project-preview-card,
+.project-detail-card,
+.software-project-card,
+.publication-project-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+/* Content beneath the cover */
+
+.project-preview-body,
+.project-detail-card > div:last-child,
+.software-project-card > div:last-child {
+  min-width: 0;
+  padding: var(--content-spacing);
+  overflow-wrap: anywhere;
+}
+
+/* Project cover: poster → hover playback → poster */
+
+.project-cover {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--muted);
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.project-cover:disabled {
+  cursor: default;
+}
+
+.project-cover-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.project-cover-poster {
+  z-index: 1;
+  object-fit: contain;
+  background: var(--muted);
+  pointer-events: none;
+}
+
+.project-cover-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-paragraph);
+  padding: var(--content-spacing);
+  background: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+.project-cover-poster,
+.project-cover-empty {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+.project-cover[data-playing="true"] .project-cover-poster,
+.project-cover[data-playing="true"] .project-cover-empty {
+  visibility: hidden;
+}
+
+.project-cover:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+
+/* Links retain the shared button component styling */
+
+.project-links {
+  margin-block-start: var(--content-spacing);
+  padding-block-start: var(--space-paragraph);
+  border-top: 1px solid var(--border);
+}
+
+/* Support the earlier publication caption markup */
+
+.project-caption > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.project-caption > summary::-webkit-details-marker {
+  display: none;
+}
+
+.project-caption:not([open]) > summary > span:first-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.project-caption-more {
+  display: block;
+}
+
+.project-caption-less {
+  display: none;
+}
+
+.project-caption[open] .project-caption-more {
+  display: none;
+}
+
+.project-caption[open] .project-caption-less {
+  display: block;
+}
+
+.project-caption > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Project content organization */
+
+.project-case-study {
+  display: grid;
+  gap: var(--content-spacing);
+  margin-block-start: var(--content-spacing);
+}
+
+.project-case-study > section {
+  min-width: 0;
+}
+
+/* Feature and learning cards */
+
+.project-detail-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-paragraph);
+  margin-block-start: var(--space-paragraph);
+}
+
+.project-detail-cards > article {
+  height: 100%;
+}
+
+/* Respond to the card's available width, including the sidebar. */
+
+.software-project-card {
+  container-type: inline-size;
+}
+
+@container (min-width: 44rem) {
+  .project-detail-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.software-project-card > div > h3 {
+  font-family: var(--font-geist-mono, monospace);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  text-transform: none;
+  color: var(--foreground);
+}

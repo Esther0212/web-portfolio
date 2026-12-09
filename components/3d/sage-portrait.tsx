@@ -129,8 +129,9 @@ export default function SagePortrait() {
       {/* Sage and ambient lighting move together */}
       <div
         className="
-          absolute inset-0
-        "
+  absolute left-1/2 top-0
+  h-full w-[300px] -translate-x-1/2
+"
       >
         {/* Main ambient glow */}
         <div

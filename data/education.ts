@@ -1,7 +1,7 @@
 export const education = [
   {
     id: "ustp-cdo",
-logo: "/logos/ustp-logo.png",
+    logo: "/logos/ustp-logo.png",
     school: "University of Science and Technology of Southern Philippines",
     campus: "Cagayan de Oro",
     abbreviation: "USTP – CDO",
@@ -11,7 +11,7 @@ logo: "/logos/ustp-logo.png",
     endLabel: "June 25, 2026",
     degree: "Bachelor of Science in Information Technology",
     major: "Database and Information Systems",
-    gwa: "1.67",
+    gwa: "1.61",
     courses: [
       "Introduction to Computing",
       "Computer Programming 1",

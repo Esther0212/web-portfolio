@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
@@ -18,158 +18,140 @@ export default function SageModel({
   onModelClick,
 }: Props) {
   const { scene } = useGLTF("/models/sage/scene.gltf");
+  const idleGroup = useRef<THREE.Group>(null);
 
-  const model = useMemo(() => {
-    // Clone while preserving Sage's skeleton.
-    const clonedScene = clone(scene);
+  const rig = useMemo(() => {
+    const model = clone(scene);
 
-    clonedScene.updateMatrixWorld(true);
+    model.updateMatrixWorld(true);
 
-    // Calculate the model's actual dimensions.
-    const box = new THREE.Box3().setFromObject(clonedScene);
+    const box = new THREE.Box3().setFromObject(model);
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
-
-    console.log("Sage dimensions:", size);
-    console.log("Sage center:", center);
-
-    // Normalize model size.
     const maxDimension = Math.max(size.x, size.y, size.z);
 
     if (maxDimension > 0) {
       const scale = 2.5 / maxDimension;
 
-      clonedScene.scale.multiplyScalar(scale);
-      clonedScene.position.addScaledVector(center, -scale);
+      model.scale.multiplyScalar(scale);
+      model.position.addScaledVector(center, -scale);
     }
 
-    return clonedScene;
+    const headObject = model.getObjectByName("Head_10");
+    const neckObject = model.getObjectByName("Neck_8");
+
+    const head = headObject instanceof THREE.Bone ? headObject : null;
+    const neck = neckObject instanceof THREE.Bone ? neckObject : null;
+
+    // Capture these before this clone has ever been animated.
+    const restingHead = head?.quaternion.clone() ?? new THREE.Quaternion();
+    const restingNeck = neck?.quaternion.clone() ?? new THREE.Quaternion();
+
+    model.updateWorldMatrix(true, true);
+
+    // Store the neutral position relative to the model,
+    // so it follows the idle group's movement.
+    const neutralHeadLocal = new THREE.Vector3();
+
+    if (head) {
+      head.getWorldPosition(neutralHeadLocal);
+      model.worldToLocal(neutralHeadLocal);
+    }
+
+    return {
+      model,
+      head,
+      neck,
+      restingHead,
+      restingNeck,
+      neutralHeadLocal,
+      projectedHead: new THREE.Vector3(),
+      offset: new THREE.Quaternion(),
+      target: new THREE.Quaternion(),
+      euler: new THREE.Euler(),
+    };
   }, [scene]);
 
-  const head = useRef<THREE.Bone | null>(null);
-  const neck = useRef<THREE.Bone | null>(null);
-
-  const originalHead = useRef(new THREE.Quaternion());
-  const originalNeck = useRef(new THREE.Quaternion());
-  const neutralHeadPosition = useRef(new THREE.Vector3());
-  const neutralHeadReady = useRef(false);
-
-  const idleGroup = useRef<THREE.Group>(null);
-
-  useEffect(() => {
-    const headBone = model.getObjectByName("Head_10");
-    const neckBone = model.getObjectByName("Neck_8");
-
-    neutralHeadReady.current = false;
-
-    console.log("Head bone:", headBone);
-    console.log("Neck bone:", neckBone);
-
-    if (headBone instanceof THREE.Bone) {
-      head.current = headBone;
-      originalHead.current.copy(headBone.quaternion);
-    }
-
-    if (neckBone instanceof THREE.Bone) {
-      neck.current = neckBone;
-      originalNeck.current.copy(neckBone.quaternion);
-    }
-  }, [model]);
-
-  useFrame((state, delta) => {
-    const { camera, gl, clock } = state;
-
-    // ========================================
-    // IDLE ANIMATION
-    // Based on the retro computer reference
-    // ========================================
-
+  useFrame(({ camera, gl, clock }, delta) => {
     const group = idleGroup.current;
 
     if (group) {
       const t = clock.elapsedTime;
 
-      // Gentle horizontal rotation
       group.rotation.y = Math.sin(t * 0.6) * 0.3;
-
-      // Gentle vertical tilt
       group.rotation.x = Math.sin(t * 0.46) * 0.06;
     }
 
-    // ========================================
-    // EXISTING HEAD TRACKING
-    // ========================================
+    const { head, neck } = rig;
 
-    if (!head.current || !neck.current) return;
+    if (!head || !neck) return;
 
     const rect = gl.domElement.getBoundingClientRect();
 
-    if (rect.width === 0 || rect.height === 0) return;
+    const visible =
+      rect.width > 0 &&
+      rect.height > 0 &&
+      rect.bottom > 0 &&
+      rect.top < window.innerHeight &&
+      rect.right > 0 &&
+      rect.left < window.innerWidth;
 
-    // Capture the neutral head position only once.
-    if (!neutralHeadReady.current) {
-      model.updateMatrixWorld(true);
-
-      head.current.getWorldPosition(neutralHeadPosition.current);
-
-      neutralHeadReady.current = true;
+    if (!visible) {
+      head.quaternion.copy(rig.restingHead);
+      neck.quaternion.copy(rig.restingNeck);
+      return;
     }
 
-    // Project Sage's neutral head position into screen space.
-    const projectedHead = neutralHeadPosition.current.clone().project(camera);
+    // Include the idle group's current transform.
+    rig.model.updateWorldMatrix(true, false);
 
-    const headScreenX = rect.left + ((projectedHead.x + 1) / 2) * rect.width;
+    rig.projectedHead.copy(rig.neutralHeadLocal);
+    rig.model.localToWorld(rig.projectedHead);
+    rig.projectedHead.project(camera);
 
-    const headScreenY = rect.top + ((1 - projectedHead.y) / 2) * rect.height;
+    const headScreenX =
+      rect.left + ((rig.projectedHead.x + 1) / 2) * rect.width;
 
-    // Cursor offset relative to Sage's head.
-    const relativeX = mouse.current.x - headScreenX;
-    const relativeY = mouse.current.y - headScreenY;
+    const headScreenY =
+      rect.top + ((1 - rig.projectedHead.y) / 2) * rect.height;
 
-    // Tracking sensitivity.
-    const horizontalRadius = 250;
-    const verticalRadius = 200;
+    const x = THREE.MathUtils.clamp(
+      (mouse.current.x - headScreenX) / 250,
+      -1,
+      1,
+    );
 
-    const x = THREE.MathUtils.clamp(relativeX / horizontalRadius, -1, 1);
+    const y = THREE.MathUtils.clamp(
+      (mouse.current.y - headScreenY) / 200,
+      -1,
+      1,
+    );
 
-    const y = THREE.MathUtils.clamp(relativeY / verticalRadius, -1, 1);
-
-    // Horizontal rotation.
     const yaw = x * 0.55;
-
-    // Looking down is stronger than looking up.
     const pitch = y > 0 ? y * 0.55 : y * 0.2;
-
-    // Smooth movement.
     const smooth = 1 - Math.exp(-5 * delta);
 
     const rotateBone = (
-      bone: THREE.Bone | null,
-      original: THREE.Quaternion,
+      bone: THREE.Bone,
+      resting: THREE.Quaternion,
       influence: number,
     ) => {
-      if (!bone) return;
+      rig.euler.set(pitch * influence, yaw * influence, 0);
+      rig.offset.setFromEuler(rig.euler);
 
-      const offset = new THREE.Quaternion().setFromEuler(
-        new THREE.Euler(pitch * influence, yaw * influence, 0),
-      );
-
-      const target = original.clone().multiply(offset);
-
-      bone.quaternion.slerp(target, smooth);
+      // Always derive the target from the saved resting pose.
+      rig.target.copy(resting).multiply(rig.offset);
+      bone.quaternion.slerp(rig.target, smooth);
     };
 
-    // Head receives most of the movement.
-    rotateBone(head.current, originalHead.current, 0.8);
-
-    // Neck follows slightly.
-    rotateBone(neck.current, originalNeck.current, 0.2);
+    rotateBone(head, rig.restingHead, 0.8);
+    rotateBone(neck, rig.restingNeck, 0.2);
   });
 
   return (
     <group ref={idleGroup}>
       <primitive
-        object={model}
+        object={rig.model}
         dispose={null}
         onPointerOver={(event: ThreeEvent<PointerEvent>) => {
           event.stopPropagation();

@@ -34,7 +34,7 @@ export default function SidebarHome({
         "
       >
         <Link
-          href="/#home"
+          href="/"
           onClick={(event) => {
             // Preserve opening the link in a new tab.
             if (

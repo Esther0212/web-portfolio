@@ -168,7 +168,7 @@ export default function ChatBubble({
             w-[250px] max-w-[calc(100vw-3rem)]
             pointer-events-auto
             absolute bottom-[90%] left-1/2 -translate-x-1/2 origin-bottom ${className}
-            lg:w-[180px] lg:bottom-auto lg:top-[20%] lg:left-[85.5%] lg:origin-left
+            lg:w-[180px] lg:bottom-auto lg:top-[20%] lg:left-[105%] lg:origin-left
           `}
         >
           <div
