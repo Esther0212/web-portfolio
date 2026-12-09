@@ -14,6 +14,7 @@ import { getButtonStyles } from "@/components/ui/button";
 import { projects, projectCategories, type Project } from "@/data/projects";
 import ProjectCover from "@/components/ui/project-cover";
 import ProjectPageCard from "@/components/ui/project-page-card";
+import ProjectsPreview from "@/components/ui/projects-preview";
 
 function ProjectImage({ project }: { project: Project }) {
   return (
@@ -341,10 +342,6 @@ function PreviewCard({ project }: { project: Project }) {
           </Link>
         </h3>
 
-        <p className="text-description mt-3 line-clamp-3">
-          {project.description}
-        </p>
-
         <Link
           href={`/projects#${project.id}`}
           className={`${getButtonStyles("secondary")} mt-5 inline-flex items-center gap-2`}
@@ -359,30 +356,7 @@ function PreviewCard({ project }: { project: Project }) {
 
 export default function ProjectsScene({ full = false }: { full?: boolean }) {
   if (!full) {
-    // Interleave categories so the first cards show the range of work.
-    const groups = projectCategories.map((category) =>
-      projects.filter((project) => project.category === category.id),
-    );
-
-    const previewProjects = Array.from(
-      { length: Math.max(0, ...groups.map((group) => group.length)) },
-      (_, index) => groups.flatMap((group) => group.slice(index, index + 1)),
-    ).flat();
-
-    return (
-      <div className="projects-preview">
-        <ul
-          aria-label="Projects across all categories"
-          className="projects-preview-track"
-        >
-          {previewProjects.map((project) => (
-            <li key={project.id} className="project-preview-item">
-              <PreviewCard project={project} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
+    return <ProjectsPreview items={projects} />;
   }
 
   return (

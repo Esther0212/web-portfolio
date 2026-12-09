@@ -480,16 +480,8 @@ export const projects: Project[] = [
     category: "production",
     title: "Production 06",
     description: "",
-    date: "2026-03-17",
-    poster: "/projects/posters/prod6-poster.png",
-  },
-  {
-    id: "prod7",
-    category: "production",
-    title: "Production 07",
-    description: "",
     date: "2026-03-19",
-    poster: "/projects/posters/prod7-poster.png",
+    poster: "/projects/posters/prod6-poster.png",
   },
 ];
 

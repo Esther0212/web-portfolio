@@ -2293,3 +2293,207 @@ html.theme-iris-transition *::after {
   padding: 0.75rem 1rem;
   border-top: 1px solid var(--border);
 }
+
+/* Home projects — equal cards with a selectable spotlight */
+
+.home-projects-showcase {
+  width: 100%;
+  min-width: 0;
+}
+
+.home-projects-coverflow {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 0.85fr)
+    minmax(0, 1fr)
+    minmax(0, 0.85fr);
+  align-items: stretch;
+  overflow: clip;
+  padding-block: 1.5rem;
+  perspective: 1400px;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+
+.home-projects-column {
+  position: relative;
+  grid-area: 1 / 2;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+
+.home-projects-slide {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.home-projects-slide-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Every category uses the software cover dimensions.
+   Square posters fit inside without cropping. */
+
+.home-projects-slide .project-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.home-projects-slide .project-cover-poster,
+.home-projects-slide .project-cover-video {
+  object-fit: contain;
+}
+
+.home-projects-slide-body {
+  flex: 1;
+  min-width: 0;
+  padding: clamp(0.5rem, 1.75vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
+.home-projects-slide-body > .text-eyebrow {
+  font-size: clamp(0.55rem, 1vw, 0.75rem);
+  letter-spacing: 0.06em;
+}
+
+.home-projects-slide-title {
+  display: -webkit-box;
+  height: 2.6em;
+  margin-block-start: 0.75rem;
+  overflow: hidden;
+  font-size: clamp(0.75rem, 1.6vw, 1.5rem);
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.home-projects-slide-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 100%;
+  margin-block-start: 1rem;
+  padding: 0.5rem clamp(0.375rem, 1vw, 1rem);
+  font-size: clamp(0.625rem, 1vw, 0.875rem);
+}
+
+.home-projects-slide-link > svg {
+  flex: none;
+}
+
+/* Category pagination */
+
+.home-projects-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block-start: var(--space-paragraph);
+}
+
+.home-projects-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.home-projects-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption-size);
+  cursor: pointer;
+}
+
+.home-projects-page[aria-pressed="true"] {
+  border-color: var(--border);
+  background: var(--muted);
+  color: var(--primary);
+}
+
+.home-projects-page-dot {
+  flex: none;
+  width: 0.5rem;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.home-projects-page[aria-pressed="true"] .home-projects-page-dot {
+  background: currentColor;
+}
+
+.home-projects-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+}
+
+.home-projects-controls {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--space-paragraph);
+}
+
+.home-projects-empty {
+  padding: var(--content-spacing);
+  text-align: center;
+}
+
+/* Spotlight movement and preview transitions */
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-projects-column {
+    transition:
+      transform var(--duration-slow) var(--ease-standard);
+  }
+
+  .home-projects-slide-frame {
+    animation:
+      home-project-preview-in
+      var(--duration-slow)
+      var(--ease-standard);
+  }
+
+  .home-projects-page {
+    transition:
+      background-color var(--duration-normal) var(--ease-standard),
+      color var(--duration-normal) var(--ease-standard);
+  }
+}
+
+@keyframes home-project-preview-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
