@@ -1,11 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowSquareOutIcon,
   DownloadSimpleIcon,
   GithubLogoIcon,
   ImageIcon,
-  UserCircleIcon,
 } from "@phosphor-icons/react/ssr";
 
 import Card from "@/components/ui/card";
@@ -15,27 +13,6 @@ import { projects, projectCategories, type Project } from "@/data/projects";
 import ProjectCover from "@/components/ui/project-cover";
 import ProjectPageCard from "@/components/ui/project-page-card";
 import ProjectsPreview from "@/components/ui/projects-preview";
-
-function ProjectImage({ project }: { project: Project }) {
-  return (
-    <div className="project-image">
-      {project.image ? (
-        <Image
-          src={project.image}
-          alt={project.imageAlt ?? project.title}
-          fill
-          sizes="(max-width: 767px) 85vw, (max-width: 1199px) 50vw, 600px"
-          className="object-contain"
-        />
-      ) : (
-        <div className="project-image-placeholder">
-          <ImageIcon size={36} weight="duotone" aria-hidden="true" />
-          <span className="text-sm">Image coming soon</span>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function ProjectLinks({ project }: { project: Project }) {
   const exploreLinks = [
@@ -318,39 +295,6 @@ function ProductionCard({ project }: { project: Project }) {
         </figcaption>
       )}
     </figure>
-  );
-}
-
-function PreviewCard({ project }: { project: Project }) {
-  return (
-    <article className="project-preview-card surface-elevated">
-      <ProjectCover
-        title={project.title}
-        video={project.video}
-        poster={project.poster}
-      />
-
-      <div className="project-preview-body">
-        <p className="text-eyebrow">{project.category}</p>
-
-        <h3 className="mt-3">
-          <Link
-            href={`/projects#${project.id}`}
-            className="transition-standard hover:text-primary"
-          >
-            {project.title}
-          </Link>
-        </h3>
-
-        <Link
-          href={`/projects#${project.id}`}
-          className={`${getButtonStyles("secondary")} mt-5 inline-flex items-center gap-2`}
-        >
-          View project
-          <ArrowSquareOutIcon size={18} aria-hidden="true" />
-        </Link>
-      </div>
-    </article>
   );
 }
 

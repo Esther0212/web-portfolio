@@ -181,6 +181,7 @@ export default function Main({
 
   return (
     <main
+      {...props}
       ref={mainRef}
       className={`
         flex-1
