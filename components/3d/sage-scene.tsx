@@ -7,11 +7,21 @@ import SageModel from "./sage-model";
 type SageSceneProps = {
   onHoverChange?: (hovered: boolean) => void;
   onModelClick?: () => void;
+  onReady?: () => void;
 };
+
+function ModelReady({ onReady }: { onReady?: () => void }) {
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
+
+  return null;
+}
 
 export default function SageScene({
   onHoverChange,
   onModelClick,
+  onReady,
 }: SageSceneProps) {
   const mouse = useRef({ x: 0, y: 0 });
 
@@ -50,6 +60,7 @@ export default function SageScene({
             onHoverChange={onHoverChange}
             onModelClick={onModelClick}
           />
+          <ModelReady onReady={onReady} />
         </Suspense>
       </Canvas>
     </div>

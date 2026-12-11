@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useRef, useState } from "react";
 
 import Chip from "./chip";
@@ -40,16 +42,13 @@ export default function StackPreview({ items }: StackPreviewProps) {
       const rowTops = [...new Set(chips.map((chip) => chip.offsetTop))];
       const secondRowTop = rowTops[1] ?? rowTops[0];
 
-      let count = chips.filter(
-        (chip) => chip.offsetTop <= secondRowTop,
-      ).length;
+      let count = chips.filter((chip) => chip.offsetTop <= secondRowTop).length;
 
       const hasMore = count < chips.length;
       const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
 
       if (hasMore) {
-        const availableRight =
-          list.clientWidth - more.offsetWidth - gap;
+        const availableRight = list.clientWidth - more.offsetWidth - gap;
 
         // Remove chips from the end of row two until "+ more" fits.
         while (count > 0) {
@@ -66,9 +65,7 @@ export default function StackPreview({ items }: StackPreviewProps) {
         }
       }
 
-      const secondRow = chips.filter(
-        (chip) => chip.offsetTop === secondRowTop,
-      );
+      const secondRow = chips.filter((chip) => chip.offsetTop === secondRowTop);
 
       const height = hasMore
         ? secondRowTop +
@@ -76,9 +73,7 @@ export default function StackPreview({ items }: StackPreviewProps) {
             more.offsetHeight,
             ...secondRow.map((chip) => chip.offsetHeight),
           )
-        : Math.max(
-            ...chips.map((chip) => chip.offsetTop + chip.offsetHeight),
-          );
+        : Math.max(...chips.map((chip) => chip.offsetTop + chip.offsetHeight));
 
       const nextLayout = {
         count,
@@ -152,25 +147,26 @@ export default function StackPreview({ items }: StackPreviewProps) {
       </Chip>
 
       {layout && (
-  <ul aria-label="Stack preview" className="stack-chip-list">
-    {items.slice(0, layout.count).map((item) => (
-      <li key={item}>
-        <Chip>{item}</Chip>
-      </li>
-    ))}
+        <ul aria-label="Stack preview" className="stack-chip-list">
+          {items.slice(0, layout.count).map((item) => (
+            <li key={item}>
+              <Chip>{item}</Chip>
+            </li>
+          ))}
 
-    {hiddenCount > 0 && (
-      <li>
-        <Chip
-          className="stack-more"
-          aria-label={`${hiddenCount} more technologies. Use All Stack to view them.`}
-        >
-          + more
-        </Chip>
-      </li>
-    )}
-  </ul>
-)}
+          {hiddenCount > 0 && (
+            <li>
+              <Link
+                href="/stack"
+                aria-label={`View all technologies, including ${hiddenCount} more`}
+                className="stack-more-link inline-flex rounded-[var(--radius)]"
+              >
+                <Chip className="stack-more">+ more</Chip>
+              </Link>
+            </li>
+          )}
+        </ul>
+      )}
     </div>
   );
 }

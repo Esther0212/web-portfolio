@@ -252,7 +252,7 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     scroll-padding-top: 2rem;
   }
 
@@ -849,10 +849,15 @@
   border-top-left-radius: var(--radius);
   border-top-right-radius: var(--radius);
 
-  overflow: hidden;
+  overflow: visible;
   background-color: var(--background);
-
   box-shadow: none;
+}
+
+/* Preserve the header’s rounded top corners. */
+.portfolio-header-surface > header {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
 }
 
 /* Education cards follow the shared surface and spacing tokens. */
@@ -1276,12 +1281,17 @@ html.theme-iris-transition *::after {
 
   padding-block: 1.25rem;
   color: var(--foreground);
-
-  transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.experience-preview-row:hover {
-  color: var(--primary);
+@media (prefers-reduced-motion: no-preference) {
+  .experience-preview-row {
+    transition: background-color var(--duration-normal) var(--ease-standard);
+  }
+}
+
+.experience-preview-row:hover,
+.experience-preview-row:focus-visible {
+  background: color-mix(in oklch, var(--primary) 8%, var(--card));
 }
 
 .experience-preview-row:focus-visible {
@@ -1411,8 +1421,7 @@ html.theme-iris-transition *::after {
 }
 
 /* Connect each company to the next company below it. */
-.experience-company:not(:last-child)
-  > .experience-company-rail::before {
+.experience-company:not(:last-child) > .experience-company-rail::before {
   content: "";
   position: absolute;
   inset-inline-start: 50%;
@@ -1443,7 +1452,8 @@ html.theme-iris-transition *::after {
 }
 
 .home-scene[data-arrangement="compact"]
-  .home-intro-description .home-intro-line {
+  .home-intro-description
+  .home-intro-line {
   color: inherit;
 }
 
@@ -1607,9 +1617,10 @@ html.theme-iris-transition *::after {
   line-height: 1.5;
 }
 
-.contact-input:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+.contact-input:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: none;
 }
 
 .contact-message {
@@ -1729,12 +1740,6 @@ html.theme-iris-transition *::after {
   width: 100%;
   max-width: none;
   margin-inline: 0;
-}
-
-/* Budget field focus */
-.contact-form select.contact-input:focus-visible {
-  outline-color: var(--primary);
-  border-color: var(--primary);
 }
 
 /* Customizable dropdown in supported browsers */
@@ -2304,12 +2309,12 @@ html.theme-iris-transition *::after {
 .home-projects-coverflow {
   display: grid;
   grid-template-columns:
-    minmax(0, 0.85fr)
+    minmax(0, 0.6fr)
     minmax(0, 1fr)
-    minmax(0, 0.85fr);
+    minmax(0, 0.6fr);
   align-items: stretch;
   overflow: clip;
-  padding-block: 1.5rem;
+  padding-block: 0;
   perspective: 1400px;
   isolation: isolate;
   touch-action: pan-y;
@@ -2324,7 +2329,6 @@ html.theme-iris-transition *::after {
   transform-style: preserve-3d;
   will-change: transform;
 }
-
 
 .home-projects-slide {
   width: 100%;
@@ -2347,7 +2351,7 @@ html.theme-iris-transition *::after {
 
 .home-projects-slide .project-cover {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1;
 }
 
 .home-projects-slide .project-cover-poster,
@@ -2470,15 +2474,11 @@ html.theme-iris-transition *::after {
 
 @media (prefers-reduced-motion: no-preference) {
   .home-projects-column {
-    transition:
-      transform var(--duration-slow) var(--ease-standard);
+    transition: transform var(--duration-slow) var(--ease-standard);
   }
 
   .home-projects-slide-frame {
-    animation:
-      home-project-preview-in
-      var(--duration-slow)
-      var(--ease-standard);
+    animation: home-project-preview-in var(--duration-slow) var(--ease-standard);
   }
 
   .home-projects-page {
@@ -2495,5 +2495,232 @@ html.theme-iris-transition *::after {
 
   to {
     opacity: 1;
+  }
+}
+
+/* Home projects only — text over the cover */
+
+.home-projects-slide-frame {
+  position: relative;
+  display: block;
+  height: auto;
+  isolation: isolate;
+  transform-style: flat;
+}
+
+/* Keep the cover's layers below the text overlay. */
+
+.home-projects-slide-frame > .project-cover {
+  position: relative;
+  z-index: 0;
+}
+
+.home-projects-slide-body {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  background: linear-gradient(
+    to top,
+    var(--card) 0%,
+    color-mix(in oklch, var(--card) 90%, transparent) 40%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-projects-slide-title {
+  height: auto;
+  min-height: 0;
+  margin-block-start: 0.5rem;
+}
+
+/* Keep the title link clickable. */
+
+.home-projects-slide-frame > a.project-cover {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Reveal on hover or keyboard focus. */
+
+.home-projects-slide-frame:hover .home-projects-slide-body,
+.home-projects-slide-frame:focus-within .home-projects-slide-body {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-projects-slide-body {
+    transition: opacity var(--duration-normal) var(--ease-standard);
+  }
+}
+
+/* Touchscreens have no hover, so keep labels visible. */
+
+@media (hover: none) {
+  .home-projects-slide-body {
+    opacity: 1;
+  }
+}
+
+/* Current sidebar destination */
+
+.portfolio-nav-link[aria-current="location"] {
+  background: var(--sidebar-accent);
+  color: var(--primary);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.education-preview-link {
+  display: block;
+  min-width: 0;
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+
+.education-preview-link .expandable-card-summary {
+  cursor: pointer;
+}
+
+.education-preview-link:hover .expandable-card,
+.education-preview-link:focus-visible .expandable-card {
+  background: color-mix(in oklch, var(--primary) 8%, var(--card));
+  border-color: var(--primary);
+}
+
+.education-preview-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .education-preview-link .expandable-card {
+    transition:
+      background-color var(--duration-normal) var(--ease-standard),
+      border-color var(--duration-normal) var(--ease-standard);
+  }
+}
+
+/* Match the Education preview hover. */
+
+.stack-more-link:hover .stack-more,
+.stack-more-link:focus-visible .stack-more {
+  background: color-mix(in oklch, var(--primary) 8%, var(--card));
+  border-color: var(--primary);
+}
+
+.stack-more-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stack-more-link .stack-more {
+    transition:
+      background-color var(--duration-normal) var(--ease-standard),
+      border-color var(--duration-normal) var(--ease-standard);
+  }
+}
+
+/* Reusable slideshow pagination */
+
+.dot-pagination {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.125rem;
+  pointer-events: auto;
+}
+
+.dot-pagination-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dot-pagination-button > span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--muted-foreground);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.dot-pagination-button[aria-pressed="true"] > span {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.dot-pagination-button[data-more="true"] > span {
+  transform: scale(0.6);
+  opacity: 0.6;
+}
+
+.dot-pagination-button:hover > span {
+  border-color: var(--primary);
+}
+
+.dot-pagination-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dot-pagination-button > span {
+    transition:
+      transform var(--duration-normal) var(--ease-standard),
+      opacity var(--duration-normal) var(--ease-standard),
+      background-color var(--duration-normal) var(--ease-standard);
+  }
+}
+
+/* Shared scroll entrances */
+
+@keyframes portfolio-reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-scroll-reveal="pending"] {
+    opacity: 0;
+    translate: 0 24px;
+  }
+
+  [data-scroll-reveal="visible"] {
+    animation: portfolio-reveal-up calc(var(--duration-slow) * 2)
+      var(--ease-standard) both;
+  }
+
+  /* Keyboard users can immediately see a focused block. */
+  [data-scroll-reveal="pending"]:focus-within {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sage-portrait[data-reveal-ready="false"] {
+    opacity: 0;
   }
 }

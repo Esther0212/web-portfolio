@@ -60,6 +60,7 @@ export default function IntroductionScene() {
               <ResumePreview href={resumeHref} />
 
               <a
+                data-reveal
                 href={resumeHref}
                 download
                 className={getButtonStyles("primary")}
@@ -72,6 +73,7 @@ export default function IntroductionScene() {
           )}
 
           <a
+            data-reveal
             href="#contact"
             className={`inline-flex items-center justify-center ${getButtonStyles("secondary")}`}
           >
@@ -83,6 +85,7 @@ export default function IntroductionScene() {
         <div className="mt-5 -ml-[11.5px] flex flex-wrap items-center gap-1 pl-[calc(1.25rem+1rem+2px+0.75rem)]">
           {githubHref && (
             <Tooltip
+              data-reveal
               content="GitHub"
               position="bottom"
               collapsedOnly={false}
@@ -102,6 +105,7 @@ export default function IntroductionScene() {
 
           {linkedinHref && (
             <Tooltip
+              data-reveal
               content="LinkedIn"
               position="bottom"
               collapsedOnly={false}
@@ -121,6 +125,7 @@ export default function IntroductionScene() {
 
           {email && (
             <Tooltip
+              data-reveal
               content="Email"
               position="bottom"
               collapsedOnly={false}
@@ -138,12 +143,10 @@ export default function IntroductionScene() {
         </div>
       </div>
 
-      
-{/* Interactive Sage 3D Model */}
-<div className="relative mx-auto h-[450px] w-full max-w-[500px] lg:h-[550px]">
-  <SagePortrait />
-</div>
-
+      {/* Interactive Sage 3D Model */}
+      <div className="relative mx-auto h-[450px] w-full max-w-[500px] lg:h-[550px]">
+        <SagePortrait />
+      </div>
     </div>
   );
 }

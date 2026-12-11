@@ -23,17 +23,13 @@ function Field({ label, required, id, ...props }: FieldProps) {
         {label}
         {required && (
           <span className="text-destructive" aria-hidden="true">
-            {" "}*
+            {" "}
+            *
           </span>
         )}
       </label>
 
-      <input
-        {...props}
-        id={id}
-        required={required}
-        className="contact-input"
-      />
+      <input {...props} id={id} required={required} className="contact-input" />
     </div>
   );
 }
@@ -77,7 +73,8 @@ export default function ContactForm() {
 
       setFeedback({
         kind: "success",
-        message: "Thanks — your inquiry has been sent. I’ll get back to you soon.",
+        message:
+          "Thanks — your inquiry has been sent. I’ll get back to you soon.",
       });
 
       form.reset();
@@ -97,16 +94,9 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="contact-form">
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      >
+      <div role="status" aria-live="polite" aria-atomic="true">
         {feedback && (
-          <div
-            className="contact-feedback"
-            data-kind={feedback.kind}
-          >
+          <div className="contact-feedback" data-kind={feedback.kind}>
             {feedback.kind === "success" ? (
               <CheckCircleIcon size={24} aria-hidden="true" />
             ) : (
@@ -193,7 +183,8 @@ export default function ContactForm() {
           <label htmlFor={`${id}-message`} className="contact-label">
             Project details
             <span className="text-destructive" aria-hidden="true">
-              {" "}*
+              {" "}
+              *
             </span>
           </label>
 
@@ -232,11 +223,7 @@ export default function ContactForm() {
             </a>
           </p>
 
-          <Button
-            type="submit"
-            disabled={pending}
-            className="min-h-11 px-6"
-          >
+          <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Sending…" : "Send inquiry"}
           </Button>
         </div>

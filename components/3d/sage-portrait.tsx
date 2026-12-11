@@ -10,6 +10,7 @@ const SageScene = dynamic(() => import("./sage-scene"), {
 });
 
 export default function SagePortrait() {
+  const [modelReady, setModelReady] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -120,29 +121,30 @@ export default function SagePortrait() {
 
   return (
     <div
+      data-reveal-ready={modelReady ? "true" : "false"}
       className="
         overflow-visible
         h-full w-full
-        relative isolate
+        sage-portrait relative isolate
       "
     >
       {/* Sage and ambient lighting move together */}
       <div
         className="
-  absolute left-1/2 top-0
-  h-full w-[300px] -translate-x-1/2
-"
+          h-full w-[300px]
+          absolute left-1/2 top-0 -translate-x-1/2
+        "
       >
         {/* Main ambient glow */}
         <div
           aria-hidden="true"
           className="
             z-0
-            w-[85%]
-            bg-[radial-gradient(circle_at_center,var(--primary)_0%,transparent_70%)]
+            w-[115%]
+            bg-[radial-gradient(circle_at_center,var(--primary)_0%,transparent_75%)]
             rounded-full
-            pointer-events-none opacity-55
-            absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 blur-[65px]
+            pointer-events-none opacity-50
+            absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 blur-[30px]
           "
         />
 
@@ -151,11 +153,11 @@ export default function SagePortrait() {
           aria-hidden="true"
           className="
             z-0
-            w-[65%]
-            bg-[radial-gradient(circle_at_center,var(--primary)_0%,transparent_75%)]
+            w-[100%]
+            bg-[radial-gradient(circle_at_center,var(--primary)_0%,transparent_80%)]
             rounded-full
-            pointer-events-none opacity-50
-            absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 blur-[90px]
+            pointer-events-none opacity-65
+            absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 blur-[85px]
           "
         />
 
@@ -176,6 +178,7 @@ export default function SagePortrait() {
               }
             }}
             onModelClick={handleClick}
+            onReady={() => setModelReady(true)}
           />
         </div>
       </div>

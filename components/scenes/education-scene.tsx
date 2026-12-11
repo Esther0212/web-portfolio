@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 
 import ExpandableCard from "@/components/ui/expandable-card";
@@ -12,21 +13,22 @@ export default function EducationScene({
 }: EducationSceneProps) {
   return (
     <div className="education-list">
-      {education.map((item) => (
+      {education.map((item) => {
+  const card = (
         <ExpandableCard
           key={item.id}
           collapsible={collapsible}
           title={item.abbreviation}
           description={`${item.school} · ${item.campus}`}
           icon={
-  <Image
-    src={item.logo}
-    alt=""
-    width={56}
-    height={56}
-    className="education-logo"
-  />
-}
+            <Image
+              src={item.logo}
+              alt=""
+              width={56}
+              height={56}
+              className="education-logo"
+            />
+          }
           meta={
             <>
               <time dateTime={item.startDate}>{item.startLabel}</time>
@@ -65,7 +67,21 @@ export default function EducationScene({
             </ul>
           </div>
         </ExpandableCard>
-      ))}
+        );
+
+  return collapsible ? (
+    card
+  ) : (
+    <Link
+      key={item.id}
+      href="/education"
+      className="education-preview-link"
+      aria-label={`View education details for ${item.school}`}
+    >
+      {card}
+    </Link>
+  );
+})}
     </div>
   );
 }

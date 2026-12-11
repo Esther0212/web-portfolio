@@ -134,7 +134,8 @@ export default function ResumePreview({ href }: ResumePreviewProps) {
 
             <div className="flex shrink-0 items-center gap-1">
               <Tooltip
-                content="Download résumé"
+                data-reveal
+                content="Preview résumé"
                 position="bottom"
                 collapsedOnly={false}
                 className="!w-auto shrink-0"

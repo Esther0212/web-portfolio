@@ -1,16 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import {
-  ArrowSquareOutIcon,
-  CaretLeftIcon,
-  CaretRightIcon,
-} from "@phosphor-icons/react";
 
 import ProjectCover from "@/components/ui/project-cover";
-import { getButtonStyles } from "@/components/ui/button";
+import SegmentedControl from "@/components/ui/segmented-control";
+import DotPagination from "@/components/ui/dot-pagination";
 import type { Project } from "@/data/projects";
 
 const categories = [
@@ -54,7 +49,18 @@ export default function ProjectsPreview({ items }: { items: Project[] }) {
   const [moving, setMoving] = useState(false);
   const movingRef = useRef(false);
 
-  const [slide, setSlide] = useState(0);
+  const [slides, setSlides] = useState<Record<Project["category"], number>>({
+    publication: 0,
+    software: 0,
+    production: 0,
+  });
+  const [slideDirections, setSlideDirections] = useState<
+    Record<Project["category"], number>
+  >({
+    publication: 1,
+    software: 1,
+    production: 1,
+  });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
 
@@ -85,22 +91,48 @@ export default function ProjectsPreview({ items }: { items: Project[] }) {
     (_, index) => trackCenter + index - 2,
   );
 
-  const hasMultipleSlides = groups.some((group) => group.projects.length > 1);
+  const activeCategory = categories[spotlight].id;
+  const activeProjectCount = groups[spotlight].projects.length;
+  const hasMultipleSlides = activeProjectCount > 1;
 
   const autoPlay =
     hasMultipleSlides && !hovered && !focused && !moving && !reducedMotion;
 
   useEffect(() => {
-    if (!autoPlay) return;
+    if (!autoPlay || activeProjectCount < 2) return;
 
     const interval = window.setInterval(() => {
-      if (!document.hidden) {
-        setSlide((current) => current + 1);
-      }
+      if (document.hidden) return;
+
+      setSlideDirections((current) => ({
+        ...current,
+        [activeCategory]: 1,
+      }));
+
+      setSlides((current) => ({
+        ...current,
+        [activeCategory]: (current[activeCategory] + 1) % activeProjectCount,
+      }));
     }, 5000);
 
     return () => window.clearInterval(interval);
-  }, [autoPlay]);
+  }, [autoPlay, activeCategory, activeProjectCount]);
+
+  function changeProject(direction: number) {
+    if (movingRef.current || activeProjectCount < 2) return;
+
+    setSlideDirections((current) => ({
+      ...current,
+      [activeCategory]: direction,
+    }));
+
+    setSlides((current) => ({
+      ...current,
+      [activeCategory]:
+        (current[activeCategory] + direction + activeProjectCount) %
+        activeProjectCount,
+    }));
+  }
 
   function moveSpotlight(direction: number) {
     if (movingRef.current) return;
@@ -171,7 +203,7 @@ export default function ProjectsPreview({ items }: { items: Project[] }) {
 
           suppressClick.current = true;
           event.preventDefault();
-          moveSpotlight(dx < 0 ? 1 : -1);
+          changeProject(dx < 0 ? 1 : -1);
         }}
         onPointerCancel={() => {
           gesture.current = null;
@@ -190,7 +222,7 @@ export default function ProjectsPreview({ items }: { items: Project[] }) {
           const offscreen = Math.abs(offset) > 1;
 
           const index = group.projects.length
-            ? slide % group.projects.length
+            ? slides[group.id] % group.projects.length
             : 0;
 
           const project = group.projects[index];
@@ -204,7 +236,7 @@ export default function ProjectsPreview({ items }: { items: Project[] }) {
               inert={offscreen}
               initial={false}
               animate={{
-                x: `${offset * 85}%`,
+                x: `${offset * 60}%`,
                 rotateY: offset < 0 ? 40 : offset > 0 ? -40 : 0,
                 originX: offset < 0 ? 0 : offset > 0 ? 1 : 0.5,
               }}
@@ -223,37 +255,39 @@ export default function ProjectsPreview({ items }: { items: Project[] }) {
                 {project ? (
                   <div key={project.id} className="home-projects-slide-frame">
                     <ProjectCover
-                      title={project.title}
-                      video={project.video}
-                      poster={project.poster}
-                    />
+  href={`/projects#${project.id}`}
+  title={project.title}
+  video={project.previewVideo ?? project.video}
+  poster={project.previewPoster ?? project.poster}
+/>
 
                     <div className="home-projects-slide-body">
                       <p className="text-eyebrow">{group.label}</p>
 
                       <h3 className="home-projects-slide-title">
-                        <Link
-                          href={`/projects#${project.id}`}
-                          className="transition-standard hover:text-primary"
-                        >
-                          {group.id === "software"
-                            ? project.title
-                            : formatDate(project.date) || project.title}
-                        </Link>
-                      </h3>
+  {group.id === "software"
+    ? project.title
+    : formatDate(project.date) || project.title}
+</h3>
 
-                      <Link
-                        href={`/projects#${project.id}`}
-                        className={`${getButtonStyles("secondary")} home-projects-slide-link`}
-                      >
-                        View project
-                        <ArrowSquareOutIcon size={18} aria-hidden="true" />
-                      </Link>
+                      <DotPagination
+                        count={group.projects.length}
+                        current={index}
+                        direction={slideDirections[group.id]}
+                        label={`${group.label} previews`}
+                        className="mt-3"
+                        onChange={(projectIndex) => {
+                          setSlideDirections((current) => ({
+                            ...current,
+                            [group.id]: projectIndex < index ? -1 : 1,
+                          }));
 
-                      <p className="text-caption mt-3">
-                        <span className="sr-only">{group.label} preview </span>
-                        {index + 1} / {group.projects.length}
-                      </p>
+                          setSlides((current) => ({
+                            ...current,
+                            [group.id]: projectIndex,
+                          }));
+                        }}
+                      />
                     </div>
                   </div>
                 ) : (
@@ -272,42 +306,18 @@ export default function ProjectsPreview({ items }: { items: Project[] }) {
         className="home-projects-pagination"
         aria-label="Choose spotlight category"
       >
-        <button
-          type="button"
-          onClick={() => moveSpotlight(-1)}
-          disabled={moving}
-          aria-label="Previous category"
-          className={`${getButtonStyles("secondary")} home-projects-arrow`}
-        >
-          <CaretLeftIcon size={18} aria-hidden="true" />
-        </button>
+        <SegmentedControl
+          label="Project category"
+          options={categories.map((category) => category.label)}
+          value={categories[spotlight].label}
+          onChange={(label) => {
+            const index = categories.findIndex(
+              (category) => category.label === label,
+            );
 
-        <div className="home-projects-pages">
-          {categories.map((category, index) => (
-            <button
-              key={category.id}
-              type="button"
-              onClick={() => selectCategory(index)}
-              disabled={moving}
-              aria-pressed={spotlight === index}
-              aria-label={`Spotlight ${category.label}`}
-              className="home-projects-page"
-            >
-              <span className="home-projects-page-dot" aria-hidden="true" />
-              {category.label}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => moveSpotlight(1)}
-          disabled={moving}
-          aria-label="Next category"
-          className={`${getButtonStyles("secondary")} home-projects-arrow`}
-        >
-          <CaretRightIcon size={18} aria-hidden="true" />
-        </button>
+            selectCategory(index);
+          }}
+        />
       </nav>
 
       <p className="sr-only" role="status">

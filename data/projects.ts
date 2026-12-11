@@ -13,6 +13,8 @@ export type Project = {
   technologies?: string[];
   video?: string;
   poster?: string;
+  previewVideo?: string;
+  previewPoster?: string;
   problem?: string;
   features?: (string | ProjectDetail)[];
   contributions?: string | string[];
@@ -55,6 +57,8 @@ export const projects: Project[] = [
     ],
     video: "/projects/videos/scrapback-cover.mp4",
     poster: "/projects/posters/scrapback-poster.png",
+    previewVideo: "/projects/videos/scrapback-prev.mp4",
+    previewPoster: "/projects/posters/scrapback-prev.png",
     problem:
       "Manual records and phone-based coordination made contributions, collections, and rewards difficult to track. ScrapBack brings these workflows into one connected system.",
     features: [
@@ -250,6 +254,8 @@ export const projects: Project[] = [
 
     video: "/projects/videos/cocpo-cover.mp4",
     poster: "/projects/posters/cocpo-poster.png",
+    previewVideo: "/projects/videos/cocpo-prev.mp4",
+    previewPoster: "/projects/posters/cocpo-prev.png",
 
     links: {
       source: [
@@ -355,6 +361,8 @@ export const projects: Project[] = [
 
     video: "/projects/videos/adoptable-cover.mp4",
     poster: "/projects/posters/adoptable-poster.png",
+    previewVideo: "/projects/videos/adoptable-prev.mp4",
+    previewPoster: "/projects/posters/adoptable-prev.png",
 
     links: {
       downloads: [

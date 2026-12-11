@@ -45,6 +45,7 @@ export default function SidebarButton({
         aria-label={label}
         aria-current={active ? "location" : undefined}
         className={`
+  portfolio-nav-link
           block overflow-hidden
           h-10 w-full min-w-0
           text-sidebar-foreground

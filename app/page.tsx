@@ -99,9 +99,9 @@ export default async function Home() {
           <SectionLink href="/projects" label="ALL PROJECTS" />
         </div>
 
-        <div className="mt-10 md:mt-14">
-          <ProjectsScene />
-        </div>
+        <div className="mt-6">
+  <ProjectsScene />
+</div>
       </section>
 
       {/* Experience */}

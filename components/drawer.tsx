@@ -2,7 +2,7 @@
 
 import {
   useId,
-  useState,
+  useSyncExternalStore,
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
@@ -46,21 +46,74 @@ const defaultItems: DrawerItem[] = [
     href: "/#introduction",
     icon: HandWavingIcon,
   },
-  { label: "About", href: "/about", icon: UserIcon },
-  { label: "Projects", href: "/projects", icon: LaptopIcon },
+  {
+    label: "About",
+    href: "/#about",
+    icon: UserIcon,
+  },
+  {
+    label: "Projects",
+    href: "/#projects",
+    icon: LaptopIcon,
+  },
   {
     label: "Experience",
-    href: "/experience",
+    href: "/#experience",
     icon: BriefcaseIcon,
   },
-  { label: "Stack", href: "/stack", icon: BookmarkIcon },
+  {
+    label: "Stack",
+    href: "/#stack",
+    icon: BookmarkIcon,
+  },
   {
     label: "Education",
-    href: "/education",
+    href: "/#education",
     icon: GraduationCapIcon,
   },
-  { label: "Contact", href: "/#contact", icon: PhoneIcon },
+  {
+    label: "Contact",
+    href: "/#contact",
+    icon: PhoneIcon,
+  },
 ];
+
+const DRAWER_CHANGE_EVENT = "portfolio:drawer-change";
+
+function subscribeToDrawer(onChange: () => void) {
+  window.addEventListener(DRAWER_CHANGE_EVENT, onChange);
+
+  return () => {
+    window.removeEventListener(DRAWER_CHANGE_EVENT, onChange);
+  };
+}
+
+function getDrawerSnapshot(): boolean | undefined {
+  const preference = document.cookie
+    .split("; ")
+    .find((cookie) => cookie.startsWith("portfolio-drawer-open="))
+    ?.split("=")[1];
+
+  if (preference === "true") return true;
+  if (preference === "false") return false;
+
+  return undefined;
+}
+
+function getDrawerServerSnapshot(): undefined {
+  return undefined;
+}
+
+function saveDrawerPreference(open: boolean) {
+  document.cookie = [
+    `portfolio-drawer-open=${open}`,
+    "Path=/",
+    "Max-Age=31536000",
+    "SameSite=Lax",
+  ].join("; ");
+
+  window.dispatchEvent(new Event(DRAWER_CHANGE_EVENT));
+}
 
 export default function Drawer({
   children,
@@ -76,24 +129,21 @@ export default function Drawer({
 }: DrawerProps) {
   const drawerId = useId();
 
-  // Shared drawer state
-  const [isOpen, updateIsOpen] = useState(defaultOpen);
+  const savedOpen = useSyncExternalStore(
+    subscribeToDrawer,
+    getDrawerSnapshot,
+    getDrawerServerSnapshot,
+  );
 
-  // Update drawer state and remember preference
+  const isOpen = savedOpen ?? defaultOpen;
+
   const setIsOpen = (open: boolean) => {
-    updateIsOpen(open);
-
-    document.cookie = [
-      `portfolio-drawer-open=${open}`,
-      "Path=/",
-      "Max-Age=31536000",
-      "SameSite=Lax",
-    ].join("; ");
+    saveDrawerPreference(open);
   };
 
-  // Toggle sidebar
   const toggleSidebar = () => {
-    setIsOpen(!isOpen);
+    const currentOpen = getDrawerSnapshot() ?? defaultOpen;
+    setIsOpen(!currentOpen);
   };
 
   // Close drawer after selecting a navigation link on mobile

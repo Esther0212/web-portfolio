@@ -3,6 +3,8 @@
 import type { Icon } from "@phosphor-icons/react";
 
 import SidebarButton from "./ui/sidebar-button";
+import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 
 export type NavigationItem = {
   label: string;
@@ -18,11 +20,77 @@ export type SidebarNavigationProps = {
   className?: string;
 };
 
+function subscribeToNavigation(callback: () => void) {
+  const events = [
+    "hashchange",
+    "popstate",
+    "portfolio:navigate",
+    "portfolio:home",
+  ];
+
+  events.forEach((event) => window.addEventListener(event, callback));
+
+  return () => {
+    events.forEach((event) => window.removeEventListener(event, callback));
+  };
+}
+
+function getHash() {
+  return window.location.hash;
+}
+
+function getServerHash() {
+  return "";
+}
+
 export default function SidebarNavigation({
   items,
   onNavigate,
   className = "",
 }: SidebarNavigationProps) {
+  const pathname = usePathname();
+
+  const hash = useSyncExternalStore(
+    subscribeToNavigation,
+    getHash,
+    getServerHash,
+  );
+
+  function isActive(item: NavigationItem) {
+    if (item.active !== undefined) return item.active;
+    if (item.external) return false;
+
+    const [targetPath, targetHash] = item.href.split("#");
+
+    if (targetHash) {
+      // Match the section on Home.
+      if (pathname === targetPath) {
+        return hash === `#${targetHash}`;
+      }
+
+      // Also match its full page.
+      const sectionPages: Record<string, string> = {
+        about: "/about",
+        projects: "/projects",
+        experience: "/experience",
+        stack: "/stack",
+        education: "/education",
+      };
+
+      const pagePath = sectionPages[targetHash];
+
+      return Boolean(
+        pagePath &&
+        (pathname === pagePath || pathname.startsWith(`${pagePath}/`)),
+      );
+    }
+
+    return (
+      pathname === targetPath ||
+      (targetPath !== "/" && pathname.startsWith(`${targetPath}/`))
+    );
+  }
+
   return (
     <nav
       aria-label="Portfolio navigation"
@@ -54,7 +122,7 @@ export default function SidebarNavigation({
               icon={item.icon}
               label={item.label}
               external={item.external}
-              active={item.active}
+              active={isActive(item)}
               onClick={(event) => {
                 // Keep Ctrl/Cmd-click and new-tab behavior.
                 if (

@@ -23,9 +23,7 @@ export default function AboutProfile() {
             key={label}
             className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-4 border-b border-border py-4"
           >
-            <dt className="whitespace-nowrap font-display text-xs uppercase text-muted-foreground">
-              {label}
-            </dt>
+            <dt className="text-eyebrow whitespace-nowrap">{label}</dt>
 
             <dd className="text-right text-sm">{value}</dd>
           </div>

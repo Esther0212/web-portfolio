@@ -1,10 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-type SectionLinkProps = Omit<
-  ComponentProps<typeof Link>,
-  "children"
-> & {
+type SectionLinkProps = Omit<ComponentProps<typeof Link>, "children"> & {
   label: string;
 };
 
@@ -16,6 +13,7 @@ export default function SectionLink({
   return (
     <Link
       {...props}
+      data-reveal
       className={`
         inline-flex shrink-0 items-center gap-2
         bg-transparent

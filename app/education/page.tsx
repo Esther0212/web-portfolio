@@ -23,16 +23,7 @@ export default async function EducationPage() {
         aria-labelledby="education-heading"
         className="min-h-screen py-12 md:py-20"
       >
-        <h1
-          id="education-heading"
-          className="font-heading text-4xl font-bold tracking-tight sm:text-5xl"
-        >
-          Education
-        </h1>
-
-        <div className="mt-10 md:mt-14">
-          <EducationScene collapsible />
-        </div>
+        <EducationScene collapsible />
       </section>
     </Drawer>
   );
