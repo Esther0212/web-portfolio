@@ -62,14 +62,11 @@ export default function ProjectCover({
         element.pause();
         return;
       }
-
-      setPlaying(true);
     } catch {
       if (version !== playbackVersion.current) return;
 
       activeRef.current = false;
       playOnceRef.current = false;
-      setPlaying(false);
     }
   }, []);
 
@@ -130,6 +127,8 @@ export default function ProjectCover({
             className="project-cover-video"
             onError={stop}
             onEnded={stop}
+            onPlaying={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
           />
         )}
 
@@ -167,7 +166,9 @@ export default function ProjectCover({
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") void play();
       }}
-      onPointerLeave={stop}
+      onPointerLeave={() => {
+        if (!playOnceRef.current) stop();
+      }}
       onFocus={(event) => {
         if (event.currentTarget.matches(":focus-visible")) {
           void play();
@@ -197,6 +198,8 @@ export default function ProjectCover({
           className="project-cover-video"
           onError={stop}
           onEnded={stop}
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
         />
       )}
 
