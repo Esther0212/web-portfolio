@@ -46,7 +46,7 @@ export default function DotPagination({
 
         return (
           <button
-            key={itemIndex}
+            key={visibleIndex}
             type="button"
             className="dot-pagination-button"
             data-more={indicatesMore}

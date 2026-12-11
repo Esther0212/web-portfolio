@@ -27,7 +27,8 @@ export default function CaretToggle({
         px-4 py-2 text-sm
         cursor-pointer
         transition-colors
-        hover:bg-accent hover:text-primary
+        hover:bg-chart-1/60
+        dark:hover:bg-chart-1/25
         focus-visible:outline-2
         focus-visible:outline-offset-2
         focus-visible:outline-ring

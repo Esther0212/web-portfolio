@@ -1,4 +1,3 @@
-import Image from "next/image";
 import {
   ArrowSquareOutIcon,
   DownloadSimpleIcon,
@@ -13,6 +12,7 @@ import { projects, projectCategories, type Project } from "@/data/projects";
 import ProjectCover from "@/components/ui/project-cover";
 import ProjectPageCard from "@/components/ui/project-page-card";
 import ProjectsPreview from "@/components/ui/projects-preview";
+import ProjectImagePreview from "@/components/ui/project-image-preview";
 
 function ProjectLinks({ project }: { project: Project }) {
   const exploreLinks = [
@@ -200,6 +200,23 @@ function SoftwareCard({ project }: { project: Project }) {
   );
 }
 
+function getCategoryPreviewImages(category: Project["category"]) {
+  return projects.flatMap((project) => {
+    if (project.category !== category || !project.poster) {
+      return [];
+    }
+
+    return [
+      {
+        src: project.poster,
+        alt: `${project.title}${
+          project.date ? ` — created ${project.date}` : ""
+        }`,
+      },
+    ];
+  });
+}
+
 function PublicationCard({ project }: { project: Project }) {
   const formattedDate = project.date
     ? new Intl.DateTimeFormat("en-US", {
@@ -214,16 +231,13 @@ function PublicationCard({ project }: { project: Project }) {
     <figure id={project.id} className="publication-project-card scroll-mt-8">
       <div className="publication-poster">
         {project.poster ? (
-          <Image
-            src={project.poster}
-            alt={`Church social media poster${
-              formattedDate ? ` created ${formattedDate}` : ""
-            }`}
-            fill
-            unoptimized
-            sizes="(max-width: 767px) 50vw, 600px"
-            className="publication-poster-image"
-          />
+          <ProjectImagePreview
+  src={project.poster}
+  alt={`Church social media poster${
+    formattedDate ? ` created ${formattedDate}` : ""
+  }`}
+  images={getCategoryPreviewImages(project.category)}
+/>
         ) : (
           <div className="publication-poster-placeholder">
             <ImageIcon
@@ -263,16 +277,13 @@ function ProductionCard({ project }: { project: Project }) {
     <figure id={project.id} className="publication-project-card scroll-mt-8">
       <div className="publication-poster">
         {project.poster ? (
-          <Image
-            src={project.poster}
-            alt={`Production design${
-              formattedDate ? ` created ${formattedDate}` : ""
-            }`}
-            fill
-            unoptimized
-            sizes="(max-width: 767px) 50vw, 600px"
-            className="publication-poster-image"
-          />
+          <ProjectImagePreview
+  src={project.poster}
+  alt={`Production design${
+    formattedDate ? ` created ${formattedDate}` : ""
+  }`}
+  images={getCategoryPreviewImages(project.category)}
+/>
         ) : (
           <div className="publication-poster-placeholder">
             <ImageIcon

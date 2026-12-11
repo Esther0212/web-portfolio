@@ -2256,7 +2256,7 @@ html.theme-iris-transition *::after {
 .projects-publication-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: clamp(0.75rem, 2vw, 1.5rem);
   width: 100%;
   min-width: 0;
@@ -2722,5 +2722,128 @@ html.theme-iris-transition *::after {
 @media (prefers-reduced-motion: no-preference) {
   .sage-portrait[data-reveal-ready="false"] {
     opacity: 0;
+  }
+}
+
+/* Project categories stay on one row. */
+.home-projects-pagination > [role="group"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 28rem;
+  min-width: 0;
+  gap: clamp(0.125rem, 1vw, 0.5rem);
+  padding: clamp(0.25rem, 1vw, 0.5rem);
+}
+
+.home-projects-pagination > [role="group"] > button {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: clamp(0.25rem, 1.5vw, 1rem);
+  font-size: clamp(0.75rem, 2.8vw, 0.875rem);
+  white-space: nowrap;
+}
+
+/* Publication and production image previews */
+
+.project-image-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.project-image-trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+
+.project-image-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 1.5rem);
+  max-width: 72rem;
+  height: 90dvh;
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.project-image-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-image-dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+.project-image-dialog-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.project-image-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.project-image-close:hover {
+  background: var(--muted);
+}
+
+.project-image-close:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.project-image-dialog-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Image preview arrows hide after inactivity. */
+
+.project-image-area .project-image-arrow {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.project-image-area[data-arrows-visible="true"]
+  .project-image-arrow,
+.project-image-area .project-image-arrow:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-image-area .project-image-arrow {
+    transition: opacity var(--duration-normal) var(--ease-standard);
   }
 }

@@ -2,8 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { VideoCameraIcon } from "@phosphor-icons/react";
+
+export const ProjectCoverPlaybackContext = createContext(0);
 
 type ProjectCoverProps = {
   title: string;
@@ -18,18 +27,36 @@ export default function ProjectCover({
   poster,
   href,
 }: ProjectCoverProps) {
+  const playbackRequest = useContext(ProjectCoverPlaybackContext);
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const activeRef = useRef(false);
+  const playOnceRef = useRef(false);
+  const playbackVersion = useRef(0);
   const [playing, setPlaying] = useState(false);
 
-  async function play() {
+  const play = useCallback(async (once = false) => {
     const element = videoRef.current;
-    if (!element || activeRef.current) return;
 
+    if (!element) return;
+    if (!once && activeRef.current) return;
+
+    const version = ++playbackVersion.current;
+
+    if (once) {
+      element.pause();
+      element.currentTime = 0;
+    }
+
+    playOnceRef.current = once;
+    element.loop = !once;
     activeRef.current = true;
 
     try {
       await element.play();
+
+      // Ignore an older playback request.
+      if (version !== playbackVersion.current) return;
 
       if (!activeRef.current) {
         element.pause();
@@ -38,13 +65,18 @@ export default function ProjectCover({
 
       setPlaying(true);
     } catch {
+      if (version !== playbackVersion.current) return;
+
       activeRef.current = false;
+      playOnceRef.current = false;
       setPlaying(false);
     }
-  }
+  }, []);
 
-  function stop() {
+  const stop = useCallback(() => {
+    playbackVersion.current += 1;
     activeRef.current = false;
+    playOnceRef.current = false;
     setPlaying(false);
 
     const element = videoRef.current;
@@ -52,10 +84,17 @@ export default function ProjectCover({
     if (element) {
       element.pause();
       element.currentTime = 0;
+      element.loop = true;
     }
-  }
+  }, []);
 
-    if (href) {
+  useEffect(() => {
+    if (playbackRequest > 0) {
+      void play(true);
+    }
+  }, [playbackRequest, play]);
+
+  if (href) {
     return (
       <Link
         href={href}
@@ -66,13 +105,17 @@ export default function ProjectCover({
         onPointerEnter={(event) => {
           if (event.pointerType === "mouse") void play();
         }}
-        onPointerLeave={stop}
+        onPointerLeave={() => {
+          if (!playOnceRef.current) stop();
+        }}
         onFocus={(event) => {
           if (event.currentTarget.matches(":focus-visible")) {
             void play();
           }
         }}
-        onBlur={stop}
+        onBlur={() => {
+          if (!playOnceRef.current) stop();
+        }}
       >
         {video && (
           <video
@@ -86,6 +129,7 @@ export default function ProjectCover({
             aria-hidden="true"
             className="project-cover-video"
             onError={stop}
+            onEnded={stop}
           />
         )}
 
@@ -129,7 +173,9 @@ export default function ProjectCover({
           void play();
         }
       }}
-      onBlur={stop}
+      onBlur={() => {
+        if (!playOnceRef.current) stop();
+      }}
       onClick={() => {
         if (activeRef.current) {
           stop();
@@ -150,6 +196,7 @@ export default function ProjectCover({
           aria-hidden="true"
           className="project-cover-video"
           onError={stop}
+          onEnded={stop}
         />
       )}
 

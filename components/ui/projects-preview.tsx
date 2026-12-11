@@ -246,6 +246,8 @@ export default function ProjectsPreview({ items }: { items: Project[] }) {
               }}
               style={{
                 zIndex: offset === 0 ? 3 : offscreen ? 0 : 2,
+                opacity: offscreen && !moving ? 0 : 1,
+                pointerEvents: offscreen ? "none" : "auto",
               }}
               onAnimationComplete={
                 position === trackCenter ? finishMovement : undefined
@@ -255,20 +257,20 @@ export default function ProjectsPreview({ items }: { items: Project[] }) {
                 {project ? (
                   <div key={project.id} className="home-projects-slide-frame">
                     <ProjectCover
-  href={`/projects#${project.id}`}
-  title={project.title}
-  video={project.previewVideo ?? project.video}
-  poster={project.previewPoster ?? project.poster}
-/>
+                      href={`/projects#${project.id}`}
+                      title={project.title}
+                      video={project.previewVideo ?? project.video}
+                      poster={project.previewPoster ?? project.poster}
+                    />
 
                     <div className="home-projects-slide-body">
                       <p className="text-eyebrow">{group.label}</p>
 
                       <h3 className="home-projects-slide-title">
-  {group.id === "software"
-    ? project.title
-    : formatDate(project.date) || project.title}
-</h3>
+                        {group.id === "software"
+                          ? project.title
+                          : formatDate(project.date) || project.title}
+                      </h3>
 
                       <DotPagination
                         count={group.projects.length}
