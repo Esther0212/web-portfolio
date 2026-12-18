@@ -30,9 +30,12 @@ export default function IntroductionScene() {
       <div>
         <p className="flex items-center gap-3 font-display text-sm text-muted-foreground">
           <span
+            id="intro-status-dot"
             aria-hidden="true"
-            className="size-2 shrink-0 rounded-full bg-primary"
-          />
+            className="intro-status-dot relative size-[7px] shrink-0"
+          >
+            <span className="intro-status-dot__center absolute inset-0 rounded-full bg-primary" />
+          </span>
           Open to software roles
         </p>
 

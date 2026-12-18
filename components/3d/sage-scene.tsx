@@ -3,6 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useRef } from "react";
 import SageModel from "./sage-model";
+import { useInView } from "motion/react";
 
 type SageSceneProps = {
   onHoverChange?: (hovered: boolean) => void;
@@ -23,6 +24,8 @@ export default function SageScene({
   onModelClick,
   onReady,
 }: SageSceneProps) {
+  const sceneRef = useRef<HTMLDivElement>(null);
+const visible = useInView(sceneRef);
   const mouse = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -39,8 +42,9 @@ export default function SageScene({
   }, []);
 
   return (
-    <div className="h-full w-full">
+    <div ref={sceneRef} className="h-full w-full">
       <Canvas
+      frameloop={visible ? "always" : "never"}
         gl={{ alpha: true, antialias: true }}
         camera={{
           position: [0, 0, 5],
@@ -48,7 +52,7 @@ export default function SageScene({
           near: 0.01,
           far: 1000,
         }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
       >
         <ambientLight intensity={2} />
 

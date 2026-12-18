@@ -10,6 +10,7 @@ import StackScene from "@/components/scenes/stack-scene";
 import EducationScene from "@/components/scenes/education-scene";
 import IntroductionScene from "@/components/scenes/introduction-scene";
 import ContactScene from "@/components/scenes/contact-scene";
+import SectionHeading from "@/components/ui/section-heading";
 
 import { cookies } from "next/headers";
 
@@ -77,9 +78,7 @@ export default async function Home() {
       {/* About */}
       <section id="about" className="px-6 py-12 md:px-10 md:py-20">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-base font-normal text-muted-foreground">
-            -- About
-          </h2>
+          <SectionHeading>-- About</SectionHeading>
 
           <SectionLink href="/about" label="ALL ABOUT" />
         </div>
@@ -92,24 +91,20 @@ export default async function Home() {
       {/* Projects */}
       <section id="projects" className="px-6 py-12 md:px-10 md:py-20">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-base font-normal text-muted-foreground">
-            -- Projects
-          </h2>
+          <SectionHeading>-- Projects</SectionHeading>
 
           <SectionLink href="/projects" label="ALL PROJECTS" />
         </div>
 
         <div className="mt-6">
-  <ProjectsScene />
-</div>
+          <ProjectsScene />
+        </div>
       </section>
 
       {/* Experience */}
       <section id="experience" className="px-6 py-12 md:px-10 md:py-20">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-base font-normal text-muted-foreground">
-            -- Experience
-          </h2>
+          <SectionHeading>-- Experience</SectionHeading>
 
           <SectionLink href="/experience" label="ALL EXPERIENCE" />
         </div>
@@ -122,9 +117,7 @@ export default async function Home() {
       {/* Stack */}
       <section id="stack" className="px-6 py-12 md:px-10 md:py-20">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-base font-normal text-muted-foreground">
-            -- Stack
-          </h2>
+          <SectionHeading>-- Stack</SectionHeading>
 
           <SectionLink href="/stack" label="ALL STACK" />
         </div>
@@ -137,9 +130,7 @@ export default async function Home() {
       {/* Education */}
       <section id="education" className="px-6 py-12 md:px-10 md:py-20">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-base font-normal text-muted-foreground">
-            -- Education
-          </h2>
+          <SectionHeading>-- Education</SectionHeading>
 
           <SectionLink href="/education" label="ALL EDUCATION" />
         </div>
@@ -155,12 +146,7 @@ export default async function Home() {
         aria-labelledby="contact-heading"
         className="px-6 py-12 md:px-10 md:py-20"
       >
-        <h2
-          id="contact-heading"
-          className="font-display text-base font-normal text-muted-foreground"
-        >
-          -- Contact
-        </h2>
+        <SectionHeading id="contact-heading">-- Contact</SectionHeading>
 
         <div className="mt-6">
           <ContactScene />

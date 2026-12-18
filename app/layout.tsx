@@ -6,6 +6,8 @@ import { Montserrat, Geist_Mono, Oxanium } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/providers/theme-provider";
 
+import { CustomCursor } from "@/components/ui/custom-cursor";
+
 const montserrat = Montserrat({
   subsets: ["latin"],
   variable: "--font-montserrat",
@@ -41,19 +43,19 @@ export const metadata: Metadata = {
     locale: "en_US",
   },
   icons: {
-  icon: [
-    {
-      url: "/logos/light-logo.png",
-      type: "image/png",
-      media: "(prefers-color-scheme: dark)",
-    },
-    {
-      url: "/logos/dark-logo.png",
-      type: "image/png",
-      media: "(prefers-color-scheme: light)",
-    },
-  ],
-},
+    icon: [
+      {
+        url: "/logos/light-logo.png",
+        type: "image/png",
+        media: "(prefers-color-scheme: dark)",
+      },
+      {
+        url: "/logos/dark-logo.png",
+        type: "image/png",
+        media: "(prefers-color-scheme: light)",
+      },
+    ],
+  },
 };
 
 const themeScript = `
@@ -91,7 +93,10 @@ export default function RootLayout({
           ${montserrat.variable} ${geistMono.variable} ${oxanium.variable}
         `}
       >
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <CustomCursor />
+        </ThemeProvider>
       </body>
     </html>
   );
