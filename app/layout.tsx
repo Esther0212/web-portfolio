@@ -45,6 +45,11 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
+        url: "/logos/dark-logo.png",
+        type: "image/png",
+        sizes: "1080x1080",
+      },
+      {
         url: "/logos/light-logo.png",
         type: "image/png",
         media: "(prefers-color-scheme: dark)",
